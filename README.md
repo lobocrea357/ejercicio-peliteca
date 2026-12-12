@@ -67,7 +67,7 @@ No necesitas instalar nada ni levantar servidores: **abre `index.html` con doble
 
 ## ⚙️ Pasos de JavaScript
 
-> Cada archivo trae sus `TODO` con pistas detalladas. Aquí tienes el resumen.
+> Cada archivo de `js/` empieza con un bloque **📖 Sintaxis que vas a necesitar** (la forma de cada cosa, con ejemplos de otros temas) y luego las tareas explicadas paso a paso, con un **✅ Cómo saber que funciona** al final. Aquí tienes el resumen.
 
 ### 🧰 Paso 0 — `js/utils.js`
 - [ ] **`debounce(fn, espera)`**: devuelve una función que retrasa la ejecución y se reinicia si la llaman de nuevo (closures + `setTimeout` / `clearTimeout`).
@@ -111,6 +111,23 @@ No necesitas instalar nada ni levantar servidores: **abre `index.html` con doble
 ## 🧠 Conceptos que practicarás
 
 `fetch` · `async/await` · `try/catch` · `AbortController` · funciones y organización del código en varios archivos · closures (*debounce*) · `localStorage` · delegación de eventos · `hashchange` · `<dialog>` · `URLSearchParams` · creación segura del DOM.
+
+## 📚 Mini diccionario
+
+| Palabra | En español sencillo |
+| :--- | :--- |
+| **API** | Un servicio en internet al que le haces preguntas y te responde con datos (aquí, TMDB con las películas). |
+| **fetch** | La orden de JavaScript para "hacer el pedido" a una API. |
+| **async / await** | `async` marca una función que tiene que esperar cosas; `await` significa "espera aquí hasta que llegue la respuesta". |
+| **try / catch** | "Intenta esto; si falla, haz esto otro" (para que la página no se rompa). |
+| **DOM** | La página vista como un árbol de piezas que JavaScript puede crear, cambiar o borrar. |
+| **Evento** | Algo que hace el usuario (clic, escribir, presionar una tecla) y que tu código puede escuchar. |
+| **localStorage** | Una libretita del navegador donde se guardan textos aunque cierres la página. |
+| **debounce** | "Espera a que el usuario termine de escribir antes de buscar". |
+| **Delegación de eventos** | En vez de escuchar el clic en cada botón, escuchas en la caja que los contiene y preguntas "¿en cuál hiciste clic?". |
+| **hash (`#...`)** | La parte final de la dirección de la página; aquí la usamos para recordar búsqueda, página y película abierta. |
+
+---
 
 ## 💡 Consejos si te trabas
 

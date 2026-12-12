@@ -71,60 +71,163 @@ function paginasVisibles(actual, total) {
    TU TRABAJO
    --------------------------------------------------------- */
 
-// TODO (JS · Paso 3): function crearTarjeta(p, esFav)
-// Recibe una película de TMDB y devuelve este DOM (los nombres de clase ya tienen CSS):
+// =========================================================
+// 📖 SINTAXIS QUE VAS A NECESITAR (ejemplos con otros temas, solo para ver la forma)
+// =========================================================
+//
+// ▸ Crear piezas de HTML con el():   el("etiqueta", { atributos }, contenido1, contenido2, ...)
+//      el("li", { class: "fruta", dataset: { id: 7 } }, "Manzana")
+//          →  <li class="fruta" data-id="7">Manzana</li>
+//      el("ul", {}, el("li", {}, "Uno"), el("li", {}, "Dos"))
+//          →  <ul><li>Uno</li><li>Dos</li></ul>
+//      Atributos con guion se escriben entre comillas:  { "aria-label": "Cerrar" }
+//      Un evento se escribe con "on" delante:           { onclick: miFuncion }
+//
+// ▸ Convertir una lista de datos en una lista de elementos con .map:
+//      const frutas = ["pera", "uva"];
+//      const items = frutas.map((fruta) => el("li", {}, fruta));     // → [<li>pera</li>, <li>uva</li>]
+//
+// ▸ Meter elementos dentro de un contenedor (borra lo anterior). Los ... "desparraman" la lista:
+//      contenedor.replaceChildren(...items);          contenedor.replaceChildren();   // vacío
+//
+// ▸ Elegir entre dos opciones según una condición (operador ?:):
+//      const texto = esFav ? "❤" : "♡";               // si esFav es true → "❤", si no → "♡"
+//
+// ▸ Incluir algo solo si existe (con &&, y si no existe se pone null):
+//      const lema = d.tagline ? el("p", {}, d.tagline) : null;      // el() ignora los null
+//
+// ▸ Salir de una función antes de tiempo:
+//      if (total <= 1) { ...; return; }
+//
+// ▸ Texto con variables adentro (comillas invertidas ` ` y ${ }):
+//      `Ver detalle de ${titulo}`
+//
+// ▸ Buscar un elemento en una lista:
+//      const ana = personas.find((p) => p.nombre === "Ana");        // devuelve ese elemento (o undefined)
+//
+// ▸ Tomar solo los primeros N de una lista:
+//      lista.slice(0, 8)
+//
+// ▸ Una lista con "?." no se rompe si falta una parte:
+//      d.credits?.cast     // si d.credits no existe, da undefined en vez de error
+//
+// ▸ Qué hacer al hacer clic en un botón creado con el():
+//      el("button", { onclick: () => { ...lo que pasa... } }, "Texto del botón")
+//
+// =========================================================
+// 🧩 PASO 3 · TUS TAREAS EN ESTE ARCHIVO (4 funciones que "dibujan" la página)
+// =========================================================
+// Idea general: con JavaScript puedes CREAR piezas de HTML. En este proyecto usamos el()
+// (está en utils.js) que funciona así:
+//
+//   el("etiqueta", { atributos }, hijo1, hijo2, ...)
+//
+//   el("p", { class: "saludo" }, "Hola")             →  <p class="saludo">Hola</p>
+//   el("div", { class: "caja" }, el("h3", {}, "Título"), el("p", {}, "Texto"))
+//                                                    →  <div class="caja"><h3>Título</h3><p>Texto</p></div>
+//
+// Las clases (class: "tarjeta", "nota", etc.) ya tienen su diseño en el CSS. Solo tienes que
+// ponerlas con el nombre exacto y la página se verá bonita.
+//
+// ---------------------------------------------------------
+// 🧩 TAREA 3.1:  function crearTarjeta(p, esFav)
+// ---------------------------------------------------------
+// Crea UNA tarjeta de película (el cuadrito con el póster). Recibe:
+//    p      → los datos de la película (p.title, p.poster_path, p.release_date, p.vote_average, p.id)
+//    esFav  → true/false: si es favorita o no
+// Debe construir exactamente esto:
+//
 //   <article class="tarjeta" data-id="603">
-//     <button type="button" class="tarjeta-abrir" aria-label="Ver detalle de {title}">
-//        <img src="{w342}" alt="Póster de {title}" loading="lazy">   ← si NO hay poster_path:
-//                                                                      <div class="sin-poster">🎬</div>
+//     <button type="button" class="tarjeta-abrir" aria-label="Ver detalle de TÍTULO">
+//        <img src="..." alt="Póster de TÍTULO" loading="lazy">
 //     </button>
-//     <span class="nota">★ 8.2</span>                (usa nota(p.vote_average))
-//     {botonFavorito(p.id, esFav)}
-//     <div class="tarjeta-info"><h3>{title}</h3><p>{año}</p></div>   (usa anio(p.release_date))
+//     <span class="nota">★ 8.2</span>
+//     (aquí va el botón corazón)
+//     <div class="tarjeta-info"> <h3>TÍTULO</h3> <p>2020</p> </div>
 //   </article>
-// Pista: el("article", { class: "tarjeta", dataset: { id: p.id } }, hijo1, hijo2, ...)
-
-// TODO (JS · Paso 3): function renderGrilla(contenedor, peliculas, esFavorita)
-// Reemplaza el contenido de `contenedor` con una tarjeta por película.
-// `esFavorita` es una FUNCIÓN: esFavorita(p.id) → true/false.  (Pista: map + replaceChildren)
-
-// TODO (JS · Paso 3): function renderPaginacion(contenedor, actual, total)
-// - Si total <= 1: deja el contenedor vacío y termina.
-// - Crea: botón "← Anterior" (disabled si actual <= 1), un botón por cada valor de
-//   paginasVisibles(actual, total) y botón "Siguiente →" (disabled si actual >= total).
-// - Los números "…" no son botones: usa <span class="puntos">…</span>.
-// - Cada botón lleva data-pagina="{número}" (lo usará el evento click en main.js).
-// - El botón de la página actual lleva class="actual" y aria-current="page".
-
-// TODO (JS · Paso 3): function renderDetalle(dialogo, d, esFav, alCerrar)
-// Dibuja la película completa dentro del <dialog>. `d` es la respuesta de obtenerDetalle().
-// Estructura (todo con clases que ya tienen CSS):
-//   <div class="detalle-cabecera" style="--imagen:url({backdrop w780})">     ← si no hay backdrop: --imagen:none
-//     <button class="btn-cerrar" aria-label="Cerrar">✕</button>             ← al hacer clic ejecuta alCerrar()
-//   </div>
-//   <div class="detalle-cuerpo">
-//     <img class="detalle-poster" src="{poster w500}" alt="Póster de ...">   (o <div class="detalle-poster sin-poster">🎬</div>)
-//     <div class="detalle-texto">
-//       <h2>{title}<span class="anio"> ({año})</span></h2>
-//       <p class="lema">“{tagline}”</p>                                       (solo si existe tagline)
-//       <p class="meta">★ {nota} · {duracion(d.runtime)} · Dirige {director}</p>
-//       <ul class="generos"><li>Acción</li>...</ul>
-//       <p class="sinopsis">{overview o "Sin sinopsis disponible en español."}</p>
-//       <div class="detalle-acciones">{botón tráiler}{botonFavorito(d.id, esFav)}</div>
-//     </div>
-//   </div>
-//   <section class="bloque"><h3>Reparto</h3><ul class="reparto"> <li><img/><strong>nombre</strong><span>personaje</span></li> ...8 </ul></section>
-//   <section class="bloque"><h3>Películas similares</h3><ul class="similares">
-//        <li><button data-similar="{id}" aria-label="{title}"><img src="{w185}"/></button></li> ...8 </ul></section>
 //
-// Dónde sacar cada dato:
-//   director → d.credits.crew.find(c => c.job === "Director")
-//   reparto  → d.credits.cast.slice(0, 8)         (foto: profile_path, w185)
-//   tráiler  → d.videos.results.find(v => v.site === "YouTube" && v.type === "Trailer")
-//   similares→ d.similar.results.filter(s => s.poster_path).slice(0, 8)
-// Si no hay reparto o similares, NO crees esa sección.
+// Cómo armarla, de adentro hacia afuera:
+//   1. El póster. Si la película tiene p.poster_path → crea el <img> con
+//        src = img(p.poster_path, "w342")   (la función img() ya está arriba y arma la dirección completa)
+//      Si NO tiene → en vez de imagen usa  el("div", { class: "sin-poster" }, "🎬")
+//   2. La nota: el("span", { class: "nota" }, "★ " + nota(p.vote_average))
+//   3. El corazón: ya existe la función botonFavorito(p.id, esFav). Solo llámala.
+//   4. La info: un <div class="tarjeta-info"> con un <h3> (título) y un <p> (el año: anio(p.release_date)).
+//   5. Junta todo en el <article>. El "data-id" se escribe así:  dataset: { id: p.id }
 //
-// Botón del tráiler: <div class="trailer"><button class="btn-primario">▶ Ver tráiler</button></div>
-//   Al hacer clic, reemplaza el botón por un <iframe> con
-//   src = `https://www.youtube-nocookie.com/embed/${trailer.key}?autoplay=1`
-//   (solo cargamos el video si el usuario lo pide: ahorra datos).
+// 🧩 TAREA 3.2:  function renderGrilla(contenedor, peliculas, esFavorita)
+// ---------------------------------------------------------
+// Dibuja TODAS las tarjetas dentro de un contenedor (la grilla de la página).
+//   - `peliculas` es una lista. Conviértela en una lista de tarjetas con .map(...) usando crearTarjeta.
+//   - `esFavorita` es una FUNCIÓN que le pasas el id y te dice true/false: esFavorita(p.id).
+//   - Mete las tarjetas en el contenedor con  contenedor.replaceChildren(...tarjetas)
+//     (replaceChildren borra lo que había antes y pone lo nuevo).
+//
+// 🧩 TAREA 3.3:  function renderPaginacion(contenedor, actual, total)
+// ---------------------------------------------------------
+// Dibuja los botones de página:   ← Anterior   1 … 4 5 [6] 7 8 … 40   Siguiente →
+//   - Si total es 1 o menos, vacía el contenedor (replaceChildren()) y termina con return.
+//   - Botón "← Anterior": desactivado (disabled) cuando actual <= 1.
+//   - Un botón por cada elemento de  paginasVisibles(actual, total)  (esa función ya está hecha y
+//     devuelve algo como [1, "…", 4, 5, 6, 7, 8, "…", 40]).
+//        · si el elemento es "…" → NO es botón: usa  el("span", { class: "puntos" }, "…")
+//        · si es un número → botón con ese número como texto
+//        · el botón de la página actual lleva class: "actual" y  aria-current: "page"
+//   - Botón "Siguiente →": desactivado cuando actual >= total.
+//   - IMPORTANTE: cada botón debe llevar  dataset: { pagina: numeroDePagina }
+//     (Anterior lleva actual - 1, Siguiente lleva actual + 1). Así, luego, main.js sabrá a qué página ir.
+//
+// 🧩 TAREA 3.4:  function renderDetalle(dialogo, d, esFav, alCerrar)
+// ---------------------------------------------------------
+// Dibuja la ventana con TODA la información de una película. Es la más larga: hazla por partes
+// y prueba cada parte antes de seguir (puedes crear funciones pequeñas para cada parte).
+//   dialogo   → la ventana (el <dialog>) donde se dibuja
+//   d         → los datos completos de la película (lo que devuelve obtenerDetalle)
+//   esFav     → true/false
+//   alCerrar  → función que cierra la ventana (se la das al botón ✕)
+//
+// Parte A — la cabecera (imagen de fondo + botón cerrar):
+//   <div class="detalle-cabecera" style="--imagen:url(DIRECCION)">
+//       <button type="button" class="btn-cerrar" aria-label="Cerrar">✕</button>
+//   </div>
+//   DIRECCION = img(d.backdrop_path, "w780"). Si no hay d.backdrop_path escribe  --imagen:none
+//   Al botón ✕ ponle  onclick: alCerrar
+//
+// Parte B — póster y datos (todo dentro de <div class="detalle-cuerpo">):
+//   · el póster:  <img class="detalle-poster" src=img(d.poster_path,"w500") alt="Póster de ...">
+//     (si no hay póster:  <div class="detalle-poster sin-poster">🎬</div>)
+//   · y al lado un <div class="detalle-texto"> con:
+//        <h2>TÍTULO <span class="anio"> (2019)</span></h2>
+//        <p class="lema">“frase”</p>                  ← solo si d.tagline existe
+//        <p class="meta">★ 8.2 · 2h 8m · Dirige NOMBRE</p>   (usa nota(), duracion(d.runtime))
+//        <ul class="generos"><li>Acción</li><li>Aventura</li></ul>   (un <li> por cada d.genres)
+//        <p class="sinopsis">d.overview, o "Sin sinopsis disponible en español."</p>
+//        <div class="detalle-acciones"> botón del tráiler + botonFavorito(d.id, esFav) </div>
+//   · El director se busca así:  d.credits.crew.find(persona => persona.job === "Director")
+//
+// Parte C — el tráiler (dentro de detalle-acciones):
+//   El tráiler es el primer video de d.videos.results que cumpla  site === "YouTube" y type === "Trailer".
+//   Si existe, crea  <div class="trailer"> con un botón (class "btn-primario") que diga "▶ Ver tráiler".
+//   Al hacer clic en el botón, reemplaza su contenido por un <iframe> (un video incrustado) con:
+//        src = `https://www.youtube-nocookie.com/embed/${trailer.key}?autoplay=1`
+//   (así el video solo se carga si el usuario lo pide).
+//
+// Parte D — reparto (solo si hay actores):
+//   <section class="bloque"><h3>Reparto</h3>
+//     <ul class="reparto"> por cada actor (máximo 8, con .slice(0, 8) sobre d.credits.cast):
+//        <li> <img src=img(actor.profile_path,"w185") alt=nombre> <strong>nombre</strong> <span>personaje</span> </li>
+//     </ul></section>
+//   (si el actor no tiene foto, usa  <div class="sin-poster">👤</div>)
+//
+// Parte E — películas similares (solo si hay):
+//   <section class="bloque"><h3>Películas similares</h3>
+//     <ul class="similares"> por cada una (máximo 8, y solo las que tengan poster_path; sale de d.similar.results):
+//        <li><button type="button" data-similar="ID" aria-label="TÍTULO"> <img src=img(s.poster_path,"w185")> </button></li>
+//     </ul></section>
+//
+// Al final, junta A, B, D y E (en ese orden) con  dialogo.replaceChildren(...)
+// Si una sección no aplica (por ejemplo no hay reparto), no la incluyas (ni siquiera vacía).
+//
+// ✅ Cómo saber que funciona: cuando termines main.js, haz clic en una película y mira la ventana.
+//    Mientras tanto puedes probar tarjetas en la consola (F12):
+//      document.getElementById("grilla").append(crearTarjeta({ id: 1, title: "Prueba", release_date: "2020-01-01", vote_average: 7.5 }, false))
