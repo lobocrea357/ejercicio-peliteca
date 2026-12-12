@@ -38,14 +38,7 @@ code .
 
 ## ▶️ Cómo ejecutar el proyecto
 
-Este proyecto usa **módulos de JavaScript** (`import` / `export`), que **no funcionan con doble clic** sobre `index.html`. Usa un servidor local:
-
-- **VS Code:** instala la extensión *Live Server* → clic derecho en `index.html` → *Open with Live Server*.
-- **Terminal:**
-  ```bash
-  python3 -m http.server 8000
-  ```
-  y abre http://localhost:8000
+No necesitas instalar nada ni levantar servidores: **abre `index.html` con doble clic** (o arrástralo al navegador). Después de cada cambio en el código, recarga la página con `F5`.
 
 ---
 
@@ -97,7 +90,7 @@ Este proyecto usa **módulos de JavaScript** (`import` / `export`), que **no fun
 - [ ] **`renderDetalle(dialogo, d, esFav, alCerrar)`**: cabecera, póster, datos, reparto, tráiler y similares.
 
 ### 🔌 Paso 4 al 12 — `js/main.js` (eventos y estado)
-- [ ] **Paso 4:** imports y selección de elementos.
+- [ ] **Paso 4:** selección de elementos del DOM.
 - [ ] **Paso 5:** estado en la URL: `leerHash()` y `navegar()`.
 - [ ] **Paso 6:** `cargarLista()`, `cargarFavoritas()`, manejo de errores y `AbortController`.
 - [ ] **Paso 7:** `sincronizarControles()` y `alCambiarHash()` (evento `hashchange`).
@@ -117,14 +110,14 @@ Este proyecto usa **módulos de JavaScript** (`import` / `export`), que **no fun
 
 ## 🧠 Conceptos que practicarás
 
-`fetch` · `async/await` · `try/catch` · `AbortController` · módulos ES (`import/export`) · closures (*debounce*) · `localStorage` · delegación de eventos · `hashchange` · `<dialog>` · `URLSearchParams` · creación segura del DOM.
+`fetch` · `async/await` · `try/catch` · `AbortController` · funciones y organización del código en varios archivos · closures (*debounce*) · `localStorage` · delegación de eventos · `hashchange` · `<dialog>` · `URLSearchParams` · creación segura del DOM.
 
 ## 💡 Consejos si te trabas
 
 1. **Pestaña Network (`F12`)**: mira qué URL se está pidiendo y qué responde TMDB (¿401? revisa tu clave).
 2. **`console.log(datos)`** para ver cómo viene la respuesta antes de dibujarla.
 3. **Ve paso a paso:** primero haz que `obtenerGeneros()` imprima algo en consola; después la grilla; al final el detalle.
-4. Si ves errores rojos de `import`/`export`, revisa que el nombre exportado coincida con el importado y que uses un servidor local.
+4. Si ves `... is not defined` en la consola, revisa que el archivo donde está esa función se cargue **antes** en `index.html` y que el nombre esté escrito igual.
 
 ---
 

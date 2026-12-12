@@ -1,15 +1,14 @@
 // =========================================================
 // MAIN: estado, eventos y coordinación entre api.js, favoritos.js y ui.js
 // Sigue los pasos del README en orden y prueba cada uno en el navegador (F12 → Console).
-// IMPORTANTE: abre el proyecto con un servidor local (Live Server o `python3 -m http.server`),
-// no con doble clic: los módulos de JavaScript (import/export) lo necesitan.
+// Para probar: abre index.html con doble clic. Después de cada cambio, recarga la página (F5).
+// Todos los archivos de js/ se cargan desde index.html en orden (config → utils → api → favoritos → ui → main),
+// así que las funciones de los archivos anteriores ya están disponibles aquí sin importar nada.
 // =========================================================
 
 console.log("main.js conectado correctamente");
 
-// PASO 4 — Imports y selección de elementos
-// - Importa lo que necesitas de ./api.js, ./favoritos.js, ./ui.js y ./utils.js.
-//   Ejemplo: import { obtenerGeneros, explorarPeliculas } from "./api.js";
+// PASO 4 — Selección de elementos
 // - Crea una función $ = (selector) => document.querySelector(selector) y un objeto `dom` con:
 //   #buscador, #input-busqueda, #select-genero, #select-orden, #filtros, #nota-filtros,
 //   #titulo-seccion, #estado, #grilla, #paginacion, #btn-explorar, #btn-favoritos,

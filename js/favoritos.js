@@ -6,20 +6,20 @@
 // =========================================================
 const CLAVE = "peliteca:favoritos";
 
-// TODO (JS · Paso 2): function leer()  (privada, no se exporta)
+// TODO (JS · Paso 2): function leer()  (auxiliar interna)
 // Devuelve el arreglo guardado en localStorage bajo CLAVE (JSON.parse).
 // Si no hay nada → []. Si el JSON está dañado → [] (usa try/catch).
 
 // TODO (JS · Paso 2): function guardar(lista)  (privada)
 // Guarda `lista` en localStorage como texto (JSON.stringify).
 
-// TODO (JS · Paso 2): export function listarFavoritos()
+// TODO (JS · Paso 2): function listarFavoritos()
 // Devuelve el arreglo completo de favoritas.
 
-// TODO (JS · Paso 2): export function esFavorita(id)
+// TODO (JS · Paso 2): function esFavorita(id)
 // Devuelve true si existe una película con ese id en la lista (usa .some()).
 
-// TODO (JS · Paso 2): export function alternarFavorita(pelicula)
+// TODO (JS · Paso 2): function alternarFavorita(pelicula)
 // - Si ya estaba: quítala (usa .filter()) y devuelve false.
 // - Si no estaba: agrégala AL PRINCIPIO de la lista, guardando solo
 //   { id, title, poster_path, release_date, vote_average }, y devuelve true.

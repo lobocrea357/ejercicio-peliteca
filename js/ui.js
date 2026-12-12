@@ -3,8 +3,6 @@
 // Reciben datos → devuelven / insertan elementos del DOM.
 // Regla: usa el() de utils.js (o createElement). NUNCA innerHTML con datos de la API.
 // =========================================================
-import { IMG_BASE } from "./config.js";
-import { el, anio, duracion, nota } from "./utils.js";
 
 // URL de una imagen de TMDB: img("/abc.jpg", "w342") → https://image.tmdb.org/t/p/w342/abc.jpg
 const img = (ruta, tam) => `${IMG_BASE}/${tam}${ruta}`;
@@ -23,21 +21,21 @@ function botonFavorito(id, esFav) {
 }
 
 // 12 tarjetas "fantasma" que se muestran mientras carga la API.
-export function renderEsqueletos(contenedor, cantidad = 12) {
+function renderEsqueletos(contenedor, cantidad = 12) {
   contenedor.replaceChildren(
     ...Array.from({ length: cantidad }, () => el("div", { class: "tarjeta esqueleto", "aria-hidden": "true" }))
   );
 }
 
 // Mensaje centrado: icono, título, texto y (opcional) más elementos como un botón.
-export function renderMensaje(contenedor, icono, titulo, texto, ...extra) {
+function renderMensaje(contenedor, icono, titulo, texto, ...extra) {
   contenedor.replaceChildren(
     el("div", { class: "mensaje" }, el("span", { class: "mensaje-icono" }, icono), el("h2", {}, titulo), el("p", {}, texto), ...extra)
   );
 }
 
 // Formulario para pegar la API key. Llama a alGuardar(clave) cuando el usuario la envía.
-export function renderPedirClave(contenedor, motivo, alGuardar) {
+function renderPedirClave(contenedor, motivo, alGuardar) {
   const input = el("input", { type: "text", placeholder: "Pega tu API Key (v3)", "aria-label": "API Key de TMDB", autocomplete: "off" });
   const formulario = el("form", { class: "form-clave" }, input, el("button", { type: "submit" }, "Guardar y continuar"));
   formulario.addEventListener("submit", (e) => {
@@ -52,7 +50,7 @@ export function renderPedirClave(contenedor, motivo, alGuardar) {
   );
 }
 
-export function renderDetalleCargando(dialogo) {
+function renderDetalleCargando(dialogo) {
   dialogo.replaceChildren(el("div", { class: "detalle-cargando" }, el("div", { class: "spinner" }), el("p", {}, "Cargando…")));
 }
 
@@ -73,7 +71,7 @@ function paginasVisibles(actual, total) {
    TU TRABAJO
    --------------------------------------------------------- */
 
-// TODO (JS · Paso 3): export function crearTarjeta(p, esFav)
+// TODO (JS · Paso 3): function crearTarjeta(p, esFav)
 // Recibe una película de TMDB y devuelve este DOM (los nombres de clase ya tienen CSS):
 //   <article class="tarjeta" data-id="603">
 //     <button type="button" class="tarjeta-abrir" aria-label="Ver detalle de {title}">
@@ -86,11 +84,11 @@ function paginasVisibles(actual, total) {
 //   </article>
 // Pista: el("article", { class: "tarjeta", dataset: { id: p.id } }, hijo1, hijo2, ...)
 
-// TODO (JS · Paso 3): export function renderGrilla(contenedor, peliculas, esFavorita)
+// TODO (JS · Paso 3): function renderGrilla(contenedor, peliculas, esFavorita)
 // Reemplaza el contenido de `contenedor` con una tarjeta por película.
 // `esFavorita` es una FUNCIÓN: esFavorita(p.id) → true/false.  (Pista: map + replaceChildren)
 
-// TODO (JS · Paso 3): export function renderPaginacion(contenedor, actual, total)
+// TODO (JS · Paso 3): function renderPaginacion(contenedor, actual, total)
 // - Si total <= 1: deja el contenedor vacío y termina.
 // - Crea: botón "← Anterior" (disabled si actual <= 1), un botón por cada valor de
 //   paginasVisibles(actual, total) y botón "Siguiente →" (disabled si actual >= total).
@@ -98,7 +96,7 @@ function paginasVisibles(actual, total) {
 // - Cada botón lleva data-pagina="{número}" (lo usará el evento click en main.js).
 // - El botón de la página actual lleva class="actual" y aria-current="page".
 
-// TODO (JS · Paso 3): export function renderDetalle(dialogo, d, esFav, alCerrar)
+// TODO (JS · Paso 3): function renderDetalle(dialogo, d, esFav, alCerrar)
 // Dibuja la película completa dentro del <dialog>. `d` es la respuesta de obtenerDetalle().
 // Estructura (todo con clases que ya tienen CSS):
 //   <div class="detalle-cabecera" style="--imagen:url({backdrop w780})">     ← si no hay backdrop: --imagen:none
