@@ -1,305 +1,258 @@
 // =========================================================
-// MAIN: aquí se CONECTA todo (la API, los favoritos y lo que se dibuja en pantalla)
-// y se reacciona a lo que hace el usuario (clics, escribir, teclas).
+// PELITECA · TODO EL JAVASCRIPT VA EN ESTE ARCHIVO
+// Vas a conectar la página con la API de TMDB (internet) para mostrar géneros,
+// tendencias, películas por género, el detalle y un buscador.
 //
-// Para probar: abre index.html con doble clic. Después de cada cambio, recarga la página (F5).
-// Todos los archivos de js/ se cargan desde index.html en orden (config → utils → api → favoritos → ui → main),
-// así que las funciones de los archivos anteriores ya están disponibles aquí sin importar nada.
-// Prueba cada paso antes de pasar al siguiente. Si algo falla, abre F12 → Console y lee el error en rojo.
+// Para probar: abre index.html con doble clic (necesitas internet). Después de cada cambio, recarga con F5.
+// Si algo falla: F12 → pestaña Console → lee el error en rojo. Prueba cada paso antes de seguir.
 // =========================================================
 
-console.log("main.js conectado correctamente");
+
+// =========================================================
+// ✅ CONFIGURACIÓN (ya está lista, no la cambies)
+// =========================================================
+// API_KEY es tu "llave" para que TMDB te deje pedir datos.
+// Las constantes APIxxx son las direcciones (URL) de cada pedido. Las que terminan en "=" esperan
+// que tú les pegues al final un valor (el id del género o el texto a buscar).
+const API_KEY = "ecbcdcf9044928d12b179d9153f5a269";
+const API     = "https://api.themoviedb.org/3";
+const IDIOMA  = "es-MX";
+const IMG     = "https://image.tmdb.org/t/p/w500";   // + poster_path = dirección completa de una imagen
+
+const APIGeneros    = `${API}/genre/movie/list?api_key=${API_KEY}&language=${IDIOMA}`;
+const APITendencias = `${API}/trending/movie/day?api_key=${API_KEY}&language=${IDIOMA}`;
+const APIPorGenero  = `${API}/discover/movie?api_key=${API_KEY}&language=${IDIOMA}&with_genres=`;   // + id del género
+const APIBuscar     = `${API}/search/movie?api_key=${API_KEY}&language=${IDIOMA}&query=`;          // + texto a buscar
+
 
 // =========================================================
 // 📖 SINTAXIS QUE VAS A NECESITAR (ejemplos con otros temas, solo para ver la forma)
 // =========================================================
 //
-// ▸ Buscar un elemento de la página por su id / por un selector:
-//      const titulo = document.getElementById("titulo");        // sin el #
-//      const caja = document.querySelector("#caja");            // con # si es id, con . si es clase
+// ▸ Agarrar un elemento de la página y guardarlo en una variable (el # es porque se busca por id):
+//      const cajaEl = document.querySelector("#caja");
 //
-// ▸ Reaccionar a algo que hace el usuario (evento):
-//      boton.addEventListener("click", () => { ...qué hacer... });
-//      input.addEventListener("input", (evento) => { console.log(evento.target.value); });
-//      formulario.addEventListener("submit", (evento) => { evento.preventDefault(); ... });
-//                                                // preventDefault evita que la página se recargue
-//      document.addEventListener("keydown", (evento) => { console.log(evento.key); });
+// ▸ Texto con variables adentro (comillas invertidas ` ` y ${ }) y que puede ocupar varias líneas:
+//      const saludo = `Hola ${nombre}, tienes ${edad} años`;
 //
-// ▸ Saber en qué se hizo clic (evento.target) y subir hasta el elemento que te interesa:
-//      const tarjeta = evento.target.closest(".tarjeta");       // si no hay ninguna, devuelve null
-//      if (!tarjeta) return;                                    // si no hizo clic en una tarjeta, salir
+// ▸ Armar HTML repitiendo un molde por cada elemento de una lista, y mostrarlo en la página:
+//      let valor = "";                                  // empieza vacío
+//      frutas.forEach(fruta => {                        // por cada fruta de la lista...
+//          valor += `<li>${fruta.nombre}</li>`;         // ...agrega un pedacito de HTML (+= "suma" texto)
+//      });
+//      listaEl.innerHTML = valor;                       // al final, lo pones dentro de la página
 //
-// ▸ Leer datos guardados en el HTML con data-algo="valor":
-//      elemento.dataset.id               // lee data-id
-//
-// ▸ Poner / quitar / alternar una clase CSS:
-//      elemento.classList.add("activo");   elemento.classList.remove("activo");
-//      elemento.classList.toggle("activo", condicion);          // la pone si condicion es true, la quita si es false
-//
-// ▸ Cambiar cosas de un elemento:
-//      elemento.textContent = "nuevo texto";     elemento.value = "";     elemento.hidden = true;
-//      elemento.disabled = true;                 elemento.setAttribute("aria-pressed", "true");
-//
-// ▸ Buscar VARIOS elementos y recorrerlos:
-//      document.querySelectorAll(".estrella").forEach((e) => { e.textContent = "★"; });
-//
-// ▸ Funciones asíncronas con manejo de errores:
-//      async function cargar() {
-//        try {
-//          const datos = await traerAlgo();     // espera a que lleguen
-//          ...dibujar...
-//        } catch (error) {
-//          ...mostrar el problema...
-//        }
+// ▸ Función normal y función que espera cosas (async). await = "espera aquí hasta que llegue":
+//      function saludar(nombre) { ...; }
+//      async function traer() {
+//          const respuesta = await fetch("https://ejemplo.com/datos");   // hace el pedido a internet
+//          const datos = await respuesta.json();                          // convierte la respuesta en datos que JS entiende
+//          return datos;                                                  // devuelve el resultado
 //      }
 //
-// ▸ Leer los datos de la barra de direcciones (lo que va después del #):
-//      const params = new URLSearchParams(location.hash.slice(1));     // slice(1) quita el símbolo #
-//      params.get("color");              // → el valor, o null si no está
-//      params.set("color", "rojo");      params.toString();           // → "color=rojo"
-//      location.hash = "color=rojo";     // cambia la dirección (y avisa con el evento "hashchange")
+// ▸ Que el programa no se rompa si algo falla: try / catch  y revisar el código de respuesta (200 = todo bien):
+//      try {
+//          const respuesta = await fetch(url);
+//          if (respuesta.status === 200) { ...todo bien... } else { ...algo salió mal... }
+//      } catch (error) {
+//          console.log(error);                          // pasa, por ejemplo, si no hay internet
+//      }
 //
-// ▸ Un Map es como un cuaderno de "clave → valor":
-//      const cuaderno = new Map();   cuaderno.set(5, { nombre: "Ana" });   cuaderno.get(5);
+// ▸ Reaccionar a algo que hace el usuario (evento). "e" es la información del evento:
+//      cajaEl.addEventListener("click", (e) => { ... });
+//      cajaEl.addEventListener("keyup", () => { ... });         // cada vez que se suelta una tecla
+//      addEventListener("DOMContentLoaded", () => { ... });      // cuando la página terminó de cargar
 //
-// ▸ Agregar una opción a un <select>:    select.append(new Option("Texto visible", "valor"));
+// ▸ Saber QUÉ elemento recibió el clic (e.target) y leer sus datos:
+//      e.target.tagName        // "A", "IMG", "DIV"... (siempre en MAYÚSCULAS)
+//      e.target.id             // el id que tenga en el HTML
+//      e.target.name           // el atributo name que tenga
+//      e.preventDefault();     // evita la acción normal (un enlace con href="#" salta arriba de la página)
 //
-// ▸ Abrir y cerrar una ventana <dialog>:    ventana.showModal();    ventana.close();    ventana.open  // true/false
+// ▸ Si / si no:
+//      if (valor === "") { return; }          // return = "sal de la función ya"
+//      if (e.target.tagName === "A") { ... }
 //
-// ▸ Guardar valores simples:   localStorage.setItem("tema", "dark");   localStorage.getItem("tema");
+// ▸ Buscar UN elemento en una lista que cumpla algo (devuelve el elemento o undefined):
+//      const ana = personas.find(persona => persona.id === 5);
 //
-// ▸ Operadores útiles:   ||  ("o", sirve para valor de respaldo)    &&  ("y")    !  ("no")    ?.  (acceso seguro)
-//      const pagina = Number(params.get("p")) || 1;       // si no es número válido, usa 1
-//      const copia = { ...objeto, color: "azul" };         // copia de un objeto cambiando una parte
+// ▸ Convertir texto a número entero:   const numero = parseInt("28");
+//
+// ▸ Valor de respaldo con || (si lo de la izquierda es "vacío", usa lo de la derecha):
+//      const sinopsis = pelicula.overview || "Sin sinopsis disponible.";
+//
+// ▸ Variable que se puede cambiar después (let) y que puedes usar desde varias funciones si la creas AFUERA de ellas:
+//      let lista = [];     ...     lista = datos.results;
+//
+// ▸ Texto seguro para ponerlo en una dirección de internet:   encodeURIComponent("el señor")
+//
+// ▸ Quitar espacios al principio y final de un texto:   texto.trim()
 //
 
 
 // =========================================================
-// 🧩 PASO 4 — Guardar los elementos de la página en variables
+// 🧩 PASO 1 — Agarrar los elementos de la página
 // =========================================================
-// ¿Qué es? Antes de poder usar un botón o una caja de la página desde JavaScript, hay que "agarrarlos".
-// Hazlo UNA vez al principio y guárdalos en variables.
-// Qué hacer:
-//   1. Crea un atajo para escribir menos:   const $ = (selector) => document.querySelector(selector);
-//   2. Crea un objeto llamado  dom  donde cada propiedad sea un elemento de la página:
-//        buscador    → #buscador            input       → #input-busqueda
-//        genero      → #select-genero       orden       → #select-orden
-//        filtros     → #filtros             notaFiltros → #nota-filtros
-//        titulo      → #titulo-seccion      estado      → #estado
-//        grilla      → #grilla              paginacion  → #paginacion
-//        btnExplorar → #btn-explorar        btnFavoritos→ #btn-favoritos
-//        contadorFav → #contador-fav        btnTema     → #btn-tema
-//        detalle     → #detalle
-//      (mira index.html para ver qué es cada uno)
-//   3. Crea también estas variables de apoyo (las usarás más adelante):
-//        const peliculasEnPantalla = new Map();   // cuaderno de las películas que se ven ahora
-//        let peliculaDetalleActual = null;        // la película cuyo detalle está abierto
-// ✅ Prueba: en la consola escribe  dom.grilla  y debe mostrar el elemento (no "undefined").
+// ¿Qué es? Para cambiar algo de la página desde JavaScript primero hay que "agarrarlo" y guardarlo en una variable.
+// Mira index.html: cada zona que JS llena tiene un id y un comentario "JS: ...".
+// Qué hacer: crea una constante por cada id usando document.querySelector("#id"):
+//      #menuSup           → el menú desplegable de arriba "Cine"          (nómbrala menuSupEl)
+//      #tendencias        → la franja de imágenes de arriba               (tendenciasEl)
+//      #menuLat           → los botones de géneros de la izquierda        (menuLatEl)
+//      #muestraPeliculas  → donde van las tarjetas de películas           (muestraPeliculasEl)
+//      #titulo            → el título sobre las tarjetas                  (tituloEl)
+//      #textBuscar        → la cajita del buscador                        (textBuscarEl)
+//      #detalleModal      → el contenido de la ventana de detalle         (detalleModalEl)
+// Y crea estas dos variables (con let) para guardar las listas que se estén mostrando; las usarás para el detalle:
+//      let peliculasActuales = [];      let peliculasTendencia = [];
+// ✅ Prueba: en la consola (F12) escribe  menuSupEl  y debe mostrar el elemento (no "Uncaught ReferenceError").
 
 
 // =========================================================
-// 🧩 PASO 5 — Recordar lo que el usuario eligió usando la barra de direcciones
+// 🧩 PASO 2 — La función que se conecta a internet:  pedirDatos(url)
 // =========================================================
-// ¿Qué es? La app necesita recordar: qué texto buscaron, qué género, qué página, qué película abrieron.
-// En vez de guardarlo en variables, lo guardamos en la dirección de la página (lo que va después del #):
-//      index.html#q=matrix&g=28&p=2&m=603
-//      q = búsqueda · g = género · s = orden · p = página · v=fav (vista de favoritas) · m = id de película abierta
-// ¿Para qué? Así puedes copiar el link y compartirlo, y el botón "Atrás" del navegador funciona solo.
+// ¿Qué es? Es el "mensajero": va a TMDB con una dirección, y te trae los datos. TODAS las demás funciones la usarán.
+// Por eso la escribes UNA vez aquí y no repites el código.
+//      async function pedirDatos(url) { ... }
+// Pasos dentro de la función:
+//   1. Abre un  try { ... } catch (error) { ... }
+//   2. Dentro del try:  const resp = await fetch(url);
+//   3. Pregunta si todo salió bien:  if (resp.status === 200) { ... } else { ... }
+//        · si salió bien: const datos = await resp.json();   y devuelve  datos  (return)
+//        · si no: haz console.log("error del api", resp.status);  y devuelve  null
+//   4. En el catch: console.log(error);  y devuelve  null     (así la página no se rompe si no hay internet)
+// ✅ Prueba (consola):  pedirDatos(APIGeneros).then(console.log)
+//    Debe imprimir un objeto con una lista llamada genres (Acción, Aventura...). Si sale null, revisa el error en rojo.
+
+
+// =========================================================
+// 🧩 PASO 3 — Los géneros (menú de arriba y botones de la izquierda)
+// =========================================================
+// Tarea 3.1 — async function cargarGeneros()
+//   Pide los géneros y los dibuja en los dos menús.
+//     1. const datos = await pedirDatos(APIGeneros);
+//     2. Si datos es null (algo falló), termina la función con return.
+//     3. Los géneros vienen en  datos.genres  (una lista de { id, name }). Pásala a:
+//           renderMenuSup(datos.genres);      renderMenuLat(datos.genres);
 //
-// Tarea 5.1 — function leerHash()
-//   Lee la dirección actual y devuelve un objeto con estos datos (si falta alguno, usa el valor por defecto):
-//        { query: "",  genre: "",  sort: "popularity.desc",  page: 1,  view: "explorar",  movie: "" }
-//   Pasos: crea un URLSearchParams con location.hash.slice(1), y por cada dato usa params.get("q") etc.
-//   · page: conviértelo con Number(...) y asegúrate de que sea al menos 1 (y como máximo MAX_PAGINAS).
-//   · view: es "fav" solo si params.get("v") es "fav"; en cualquier otro caso es "explorar".
+// Tarea 3.2 — function renderMenuSup(generos)      (genera la lista del menú desplegable)
+//   Usa el molde "construir HTML con forEach" (mira la sintaxis arriba). Por cada género crea:
+//        <li><a class="dropdown-item" href="#" id="ID" name="NOMBRE">NOMBRE</a></li>
+//   y al final:  menuSupEl.innerHTML = valor;
+//   (ID y NOMBRE se escriben con ${element.id} y ${element.name}. Guardamos el id y el name en el enlace
+//    para poder leerlos cuando el usuario haga clic.)
 //
-// Tarea 5.2 — function navegar(cambios)
-//   Cambia la dirección con los datos nuevos. Ejemplo de uso:  navegar({ query: "matrix", page: 1 })
-//   Pasos:
-//     1. Toma lo actual y mézclalo con los cambios:   const e = { ...leerHash(), ...cambios };
-//     2. Crea un URLSearchParams vacío y agrega SOLO los datos que no sean el valor por defecto
-//        (por ejemplo, solo agrega "q" si e.query no está vacío; "p" solo si la página es mayor que 1;
-//        "v" solo si la vista es "fav"; "s" solo si el orden no es "popularity.desc"; "m" solo si hay película).
-//     3. Asigna:  location.hash = params.toString();
-// ✅ Prueba (consola):  navegar({ query: "hola" })  → la barra de direcciones debe terminar en  #q=hola
-//                       leerHash()                   → debe mostrar  { query: "hola", ... }
-
-
-// =========================================================
-// 🧩 PASO 6 — Traer las películas y mostrarlas
-// =========================================================
-// Tarea 6.1 — async function cargarLista(e)      (e es el objeto que devuelve leerHash())
-//   Qué hace: pide las películas y las dibuja. Pasos:
-//     1. Limpia lo anterior:  dom.estado.replaceChildren();  dom.paginacion.replaceChildren();
-//     2. Muestra los "cuadros fantasma" de carga:  renderEsqueletos(dom.grilla);
-//     3. Dentro de un try { ... } catch (error) { ... }:
-//          · Si e.query NO está vacío → datos = await buscarPeliculas({ texto: e.query, pagina: e.page })
-//            Si está vacío           → datos = await explorarPeliculas({ pagina: e.page, genero: e.genre, orden: e.sort })
-//          · Los resultados vienen en  datos.results  (una lista).
-//          · Si la lista está vacía: vacía la grilla y usa renderMensaje(dom.estado, "🔍", "Sin resultados", "texto...") y termina (return).
-//          · Si hay resultados:
-//              - Guarda cada película en el cuaderno:  datos.results.forEach((p) => peliculasEnPantalla.set(p.id, p));
-//              - Dibújalas:  renderGrilla(dom.grilla, datos.results, esFavorita);
-//              - Dibuja los botones de página:  renderPaginacion(dom.paginacion, e.page, Math.min(datos.total_pages, MAX_PAGINAS));
-//          · En el catch: vacía la grilla y llama a  mostrarError(error, () => cargarLista(e));
-//   ⭐ (Opcional, avanzado) Si el usuario hace otra búsqueda antes de que termine la anterior, conviene cancelar la vieja:
-//        let controlLista = null;   // afuera de la función
-//        controlLista?.abort();  controlLista = new AbortController();   // al inicio
-//        ...pasa  controlLista.signal  como segundo dato a buscarPeliculas / explorarPeliculas...
-//        en el catch:  if (error.name === "AbortError") return;   // fue una cancelación, no un error real
+// Tarea 3.3 — function renderMenuLat(generos)      (los botones de la izquierda)
+//   Igual, pero cada género es:
+//        <a href="#" class="btn btn-primary d-grid mt-2" id="ID" name="NOMBRE">NOMBRE</a>
+//   y al final:  menuLatEl.innerHTML = valor;
 //
-// Tarea 6.2 — function mostrarError(error, reintentar)
-//   Qué hace: explica qué pasó cuando algo falla.
-//     · Si error es un ErrorApi con error.estado === 401 (clave mala o faltante):
-//         renderPedirClave(dom.estado, error.message, (clave) => { guardarClave(clave); location.reload(); });
-//         y termina (return).
-//         (Para comprobar el tipo:  error instanceof ErrorApi)
-//     · Si es otro error: crea un botón "Reintentar" (document.createElement("button")) que al hacer clic
-//       ejecute la función `reintentar`, y muestra  renderMensaje(dom.estado, "⚠️", "Algo salió mal", error.message, boton).
+// Tarea 3.4 — Clic en los menús (usa UN evento en cada contenedor, no uno por botón:
+//             el clic "sube" desde el botón hasta la caja, y e.target te dice cuál botón fue)
+//     menuSupEl.addEventListener("click", (e) => { ... })   y lo mismo con menuLatEl. Dentro:
+//        · e.preventDefault();                          (para que el enlace no salte arriba)
+//        · si e.target.tagName === "A" →  cargarPeliculasPorGenero(e.target.id, e.target.name);
+//        (el if evita errores si hacen clic en un espacio vacío del menú)
+// ✅ Prueba: recarga; al terminar el Paso 8 verás los menús llenos. Mientras tanto, en consola: cargarGeneros()
+//    y mira si aparecen los géneros en "Cine" y a la izquierda.
+
+
+// =========================================================
+// 🧩 PASO 4 — Películas de un género
+// =========================================================
+// Tarea 4.1 — async function cargarPeliculasPorGenero(id, nombre)
+//   Pide las películas de ese género y las muestra.
+//     1. Pon un aviso mientras carga:  tituloEl.innerHTML = "Cargando...";
+//     2. const datos = await pedirDatos(APIPorGenero + id);      (la URL termina en "with_genres=" y le pegas el id)
+//     3. Si datos es null: pon en tituloEl "No se pudieron cargar las películas" y termina con return.
+//     4. Si todo salió bien:  mostrarPeliculas(datos.results, nombre);     (datos.results es la lista de películas)
 //
-// Tarea 6.3 — function cargarFavoritas()
-//   Qué hace: dibuja las películas favoritas guardadas (sin pedir nada a internet).
-//     1. Limpia dom.estado y dom.paginacion.
-//     2. const favoritas = listarFavoritos();
-//     3. Si no hay ninguna: vacía la grilla y  renderMensaje(dom.estado, "💔", "Aún no tienes favoritas", "Toca el ♡ ...");  return.
-//     4. Si hay: renderGrilla(dom.grilla, favoritas, () => true);   (todas son favoritas, por eso siempre true)
-// ✅ Prueba: temporalmente llama  cargarLista({ query: "", genre: "", sort: "popularity.desc", page: 1 })
-//    al final del archivo. Deberías ver las tarjetas (necesitas la API key en config.js).
-
-
-// =========================================================
-// 🧩 PASO 7 — Que la pantalla reaccione a la dirección
-// =========================================================
-// Tarea 7.1 — function sincronizarControles(e)
-//   Qué hace: deja los controles de la página (buscador, selectores, botones, títulos) mostrando lo mismo que dice la dirección.
-//     · Si dom.input.value es distinto de e.query, ponle e.query.
-//     · dom.genero.value = e.genre;     dom.orden.value = e.sort;
-//     · const buscando = e.query !== "";
-//     · Si hay búsqueda, desactiva los selectores:   dom.genero.disabled = buscando;  dom.orden.disabled = buscando;
-//     · dom.notaFiltros.hidden = !buscando;      (el aviso solo se ve cuando se está buscando)
-//     · dom.filtros.hidden = e.view === "fav";   (en favoritas no hay filtros)
-//     · Resalta el botón de la vista actual:
-//          dom.btnExplorar.classList.toggle("activo", e.view === "explorar");
-//          dom.btnFavoritos.classList.toggle("activo", e.view === "fav");
-//     · Cambia el título (dom.titulo.textContent):
-//          "Mis favoritas" si la vista es fav · `Resultados para “${e.query}”` si hay búsqueda · "Películas populares" en otro caso.
+// Tarea 4.2 — function mostrarPeliculas(lista, genero)
+//   Dibuja una tarjeta por cada película.
+//     1. Guarda la lista para usarla luego en el detalle:   peliculasActuales = lista;
+//     2. Cambia el título:  tituloEl.innerHTML = `${lista.length} Películas - ${genero}`;
+//     3. Construye el HTML con forEach (igual que en el Paso 3). El MOLDE de cada tarjeta es la tarjeta de ejemplo
+//        que está en index.html dentro de #muestraPeliculas: cópiala en tu texto y cambia lo que varía:
+//          · la imagen:   src="${IMG}${element.poster_path}"     alt="${element.title}"
+//          · el título:   ${element.title}
+//          · el botón Detalle:   id="${element.id}"    (¡el id de la película! lo leerás al hacer clic)
+//            y deja sus atributos  data-bs-toggle="modal" data-bs-target="#detalle"  (hacen que Bootstrap abra la ventana).
+//     4. Al final:  muestraPeliculasEl.innerHTML = valor;
 //
-// Tarea 7.2 — function alCambiarHash()
-//   Qué hace: se ejecuta cada vez que cambia la dirección y decide qué dibujar.
-//     1. const e = leerHash();   sincronizarControles(e);
-//     2. Si la vista es "fav" → cargarFavoritas();  si no → cargarLista(e).
-//        ⚠️ Pero NO recargues la lista si lo único que cambió fue la película abierta (m).
-//        Truco: crea afuera una variable  let claveListaActual = "";  y arma una "clave" con lo que importa:
-//            const clave = e.view === "fav" ? "fav" : [e.query, e.genre, e.sort, e.page].join("|");
-//        Solo si  clave !== claveListaActual  guarda la nueva clave y recarga.
-//     3. Detalle: si e.movie tiene valor → abrirDetalle(e.movie); si no → cerrarDetalle().
-//   Conéctala para que se ejecute sola:   window.addEventListener("hashchange", alCambiarHash);
-// ✅ Prueba: cambia a mano la dirección a  index.html#p=2  y (con F5 y luego los pasos de iniciar) debe cargar la página 2.
+// Tarea 4.3 — Clic en "Detalle" (un solo evento en muestraPeliculasEl):
+//     muestraPeliculasEl.addEventListener("click", (e) => { ... });   Dentro:
+//        · si e.target.id existe y e.target.tagName === "A":  e.preventDefault();  verDetalle(e.target.id);
+// ✅ Prueba (consola):  cargarPeliculasPorGenero(28, "Acción")  → deben aparecer tarjetas con su póster.
 
 
 // =========================================================
-// 🧩 PASO 8 — Buscar, filtrar y cambiar de página
+// 🧩 PASO 5 — Tendencias (la franja de imágenes de arriba)
 // =========================================================
-// En todos los casos lo que haces es llamar a  navegar({...})  y el Paso 7 hace el resto. Eventos a conectar:
-//   · Escribir en el buscador (evento "input" en dom.input): usa debounce para no buscar en cada letra:
-//         const buscarConRetraso = debounce((texto) => navegar({ query: texto.trim(), page: 1 }), 450);
-//         dom.input.addEventListener("input", () => buscarConRetraso(dom.input.value));
-//   · Enviar el formulario del buscador (evento "submit" en dom.buscador): evento.preventDefault() y navegar al instante.
-//   · Cambiar el género (evento "change" en dom.genero):  navegar({ genre: dom.genero.value, page: 1 })
-//   · Cambiar el orden (evento "change" en dom.orden):    navegar({ sort: dom.orden.value, page: 1 })
-//   · Clic en "Explorar":   navegar({ view: "explorar" })        Clic en "Favoritas":  navegar({ view: "fav", movie: "" })
-//   · Clic en los botones de página: en vez de poner un evento a CADA botón, pon UNO solo en el contenedor
-//     (dom.paginacion) y pregunta en qué botón hicieron clic (esto se llama "delegación de eventos"):
-//         dom.paginacion.addEventListener("click", (evento) => {
-//           const boton = evento.target.closest("button[data-pagina]");
-//           if (boton && !boton.disabled) navegar({ page: Number(boton.dataset.pagina) });
-//         });
-//   · Atajo de teclado "/": en document escucha "keydown". Si evento.key === "/" y NO se está escribiendo
-//     (document.activeElement.tagName no es "INPUT" ni "SELECT"), haz evento.preventDefault() y dom.input.focus().
-// ✅ Prueba: escribe en el buscador y mira cómo cambia la dirección (#q=...) tras una pequeña pausa.
-
-
-// =========================================================
-// 🧩 PASO 9 — Favoritos desde las tarjetas
-// =========================================================
-// Tarea 9.1 — function pintarFavorita(id, esFav)
-//   Cambia el corazón de una película en TODOS los lugares donde aparezca (tarjeta y ventana de detalle):
-//     document.querySelectorAll(`[data-fav="${id}"]`).forEach((boton) => { ... });
-//     Dentro: textContent → "❤" si esFav, si no "♡";  aria-pressed → String(esFav);
-//             aria-label  → "Quitar de favoritos" o "Agregar a favoritos".
+// Tarea 5.1 — async function cargarTendencias()
+//     1. const datos = await pedirDatos(APITendencias);   y si es null, return.
+//     2. Guarda la lista:  peliculasTendencia = datos.results;
+//     3. Con forEach arma un <img> por película:
+//          <img src="${IMG}${element.poster_path}" alt="${element.title}" id="${element.id}" data-bs-toggle="modal" data-bs-target="#detalle">
+//     4. tendenciasEl.innerHTML = valor;
 //
-// Tarea 9.2 — function actualizarContadorFav()
-//   Escribe en dom.contadorFav.textContent cuántas favoritas hay: listarFavoritos().length
-//
-// Tarea 9.3 — Clic en la grilla (un solo evento para TODAS las tarjetas)
-//   dom.grilla.addEventListener("click", (evento) => { ... })  y dentro:
-//     1. const tarjeta = evento.target.closest(".tarjeta");   si no hay tarjeta, return.
-//        (también return si es un cuadro fantasma de carga: tarjeta.classList.contains("esqueleto"))
-//     2. const id = Number(tarjeta.dataset.id);
-//     3. ¿El clic fue en el corazón?  →  evento.target.closest(".btn-fav")
-//          · Busca la película: primero en listarFavoritos() (con .find) y si no está, en peliculasEnPantalla.get(id).
-//          · const ahoraEsFav = alternarFavorita(pelicula);
-//          · pintarFavorita(id, ahoraEsFav);  actualizarContadorFav();
-//          · Si ya no es favorita y estás en la vista favoritas (leerHash().view === "fav"):
-//              tarjeta.remove();  y si ya no queda ninguna (dom.grilla.children.length === 0) → cargarFavoritas();
-//          · return  (para que no se abra el detalle)
-//     4. Si no fue el corazón, es un clic en la tarjeta → abre el detalle:  navegar({ movie: id })
+// Tarea 5.2 — Clic en una imagen de tendencias (un evento en tendenciasEl):
+//     · si e.target.tagName === "IMG" → verDetalle(e.target.id);
+//     (si hacen clic en el espacio entre imágenes, e.target no es IMG y no pasa nada: por eso el if)
 
 
 // =========================================================
-// 🧩 PASO 10 — La ventana de detalle (<dialog>)
+// 🧩 PASO 6 — La ventana de detalle:  function verDetalle(id)
 // =========================================================
-// Tarea 10.1 — async function abrirDetalle(id)
-//     1. Si la ventana no está abierta (!dom.detalle.open) → dom.detalle.showModal();
-//     2. renderDetalleCargando(dom.detalle);   (muestra "Cargando…")
-//     3. try { const datos = await obtenerDetalle(id);  peliculaDetalleActual = datos;
-//              renderDetalle(dom.detalle, datos, esFavorita(datos.id), cerrarDetalle); }
-//        catch (error) { muestra el problema, por ejemplo con renderDetalle usando un objeto simple
-//                        { id, title: "No se pudo cargar", overview: error.message, genres: [] } }
-//
-// Tarea 10.2 — function cerrarDetalle()
-//   Si dom.detalle.open es true → dom.detalle.close();
-//
-// Tarea 10.3 — Evento "close" de dom.detalle (se dispara con el botón ✕, con la tecla Esc o con close())
-//   Debe quitar la película de la dirección:  si leerHash().movie tiene valor → navegar({ movie: "" })
-//
-// Tarea 10.4 — Clic dentro de la ventana (un solo evento en dom.detalle):
-//     · Si evento.target === dom.detalle  (clic en el fondo oscuro, fuera de la ventana) → cerrarDetalle(); return.
-//     · Si evento.target.closest("[data-similar]") existe → navegar({ movie: ese elemento .dataset.similar })
-//     · Si evento.target.closest(".btn-fav") existe → es el corazón del detalle: igual que en el Paso 9
-//       (alternarFavorita con peliculaDetalleActual, pintarFavorita, actualizarContadorFav).
-// ✅ Prueba: haz clic en una película → se abre la ventana, la dirección cambia a #m=ID; Esc la cierra y quita el #m.
+// El id llega como TEXTO (viene de un atributo del HTML) pero las películas tienen el id como NÚMERO, así que:
+//     1. id = parseInt(id);
+//     2. Busca la película en las dos listas que guardaste:
+//          const pelicula = peliculasActuales.find(pel => pel.id === id) || peliculasTendencia.find(pel => pel.id === id);
+//        (el || significa: "si no la encuentras en la primera lista, búscala en la segunda")
+//     3. Si no la encontraste (pelicula es undefined): return.
+//     4. Llena la ventana:  detalleModalEl.innerHTML = `...`;   con este molde (mira el ejemplo en index.html):
+//          <div class="col-6"> <img src="${IMG}${pelicula.poster_path}" alt="${pelicula.title}" class="img-fluid img-thumbnail"> </div>
+//          <div class="col-6">
+//              <h4><b>Título:</b> ${pelicula.title}</h4>
+//              <h5><b>Nota:</b> ${pelicula.vote_average}
+//                 <br><b>Popularidad:</b> ${pelicula.popularity}
+//                 <br><b>Fecha de lanzamiento:</b> ${pelicula.release_date}</h5>
+//              <h5><b>Sinopsis: </b>${pelicula.overview}</h5>
+//          </div>
+//        (la ventana se abre sola gracias a los atributos data-bs-... del botón o de la imagen que tocaste)
+// ✅ Prueba: haz clic en "Detalle" de una tarjeta y en una imagen de tendencias.
 
 
 // =========================================================
-// 🧩 PASO 11 — Tema claro / oscuro
+// 🧩 PASO 7 — El buscador
 // =========================================================
-// Tarea 11.1 — function aplicarTema(tema)
-//     document.documentElement.dataset.theme = tema;   (el CSS cambia los colores según este valor: "dark" o "light")
-//     localStorage.setItem("peliteca:tema", tema);
-// Tarea 11.2 — Al iniciar: usa el tema guardado (localStorage.getItem("peliteca:tema")); si no hay,
-//     usa "light" cuando matchMedia("(prefers-color-scheme: light)").matches sea true, y "dark" si no.
-// Tarea 11.3 — Clic en dom.btnTema: si el tema actual (document.documentElement.dataset.theme) es "dark",
-//     aplica "light"; si no, "dark".
+// textBuscarEl.addEventListener("keyup", async () => { ... });      (async porque adentro vas a usar await)
+//     1. const texto = textBuscarEl.value.trim();       (lo que hay escrito, sin espacios sobrantes)
+//     2. Si texto === "" → return   (no buscamos nada si está vacío)
+//     3. const datos = await pedirDatos(APIBuscar + encodeURIComponent(texto));
+//     4. Si datos es null → return.
+//     5. mostrarPeliculas(datos.results, `BUSCAR: ${texto}`);
+// ✅ Prueba: escribe "avatar" en la cajita y mira cómo cambian las tarjetas mientras escribes.
 
 
 // =========================================================
-// 🧩 PASO 12 — Encender la app
+// 🧩 PASO 8 — Encender la página
 // =========================================================
-// async function iniciar()  — se ejecuta una sola vez al abrir la página:
-//     1. actualizarContadorFav();
-//     2. Si !obtenerClave() → renderPedirClave(dom.estado, "Pega tu clave para empezar.", (clave) => { guardarClave(clave); location.reload(); }); y return.
-//     3. try { const generos = await obtenerGeneros();
-//              dom.genero.append(...generos.map((g) => new Option(g.name, g.id))); }
-//        catch (error) { mostrarError(error, () => location.reload()); return; }
-//     4. alCambiarHash();      ← dibuja todo según la dirección actual
-// Y al final del archivo (afuera de la función) escribe:   iniciar();
-// ✅ Prueba final: ¡recarga la página! Deberías ver las películas, poder buscar, filtrar, paginar,
-//    abrir el detalle y marcar favoritas.
+// addEventListener("DOMContentLoaded", () => { ... });      (se ejecuta cuando la página terminó de cargar)
+// Dentro llama a:
+//     cargarGeneros();
+//     cargarTendencias();
+//     cargarPeliculasPorGenero(28, "Acción");        ← 28 es el id del género Acción; es lo primero que se ve
+// ✅ Prueba final: recarga la página (F5). Deben verse los menús, las tendencias y las películas de Acción.
 
 
-// ---------- RETOS EXTRA (cuando todo funcione) ----------
-// ⭐ Scroll infinito: en vez de paginación, carga la siguiente página cuando el usuario llega al final (IntersectionObserver).
-// ⭐ Guarda las respuestas de la API en sessionStorage para no repetir pedidos.
-// ⭐ Ordena las favoritas por título o por nota con un <select> nuevo.
-// ⭐ Muestra un mensaje temporal ("Agregada a favoritas") que desaparece solo con setTimeout.
+// =========================================================
+// ⭐ RETOS EXTRA (cuando todo funcione)
+// =========================================================
+// ⭐ Algunas películas no tienen póster (poster_path es null) y la imagen sale rota: usa una imagen de reemplazo.
+// ⭐ Si una búsqueda no encuentra nada, muestra un mensaje "No se encontraron películas".
+// ⭐ El buscador hace una petición por CADA letra. Mejóralo esperando 400 ms desde la última tecla (setTimeout / clearTimeout).
+// ⭐ Muestra el año de estreno en cada tarjeta (release_date.slice(0, 4)).
+// ⭐ Agrega un botón "Cargar más" usando el parámetro &page=2 de la API.
+// ⭐ Guarda películas favoritas en localStorage y muestra cuántas hay.
+// ⭐ En el detalle, pide  `${API}/movie/${id}?api_key=${API_KEY}&language=${IDIOMA}`  y muestra duración (runtime) y géneros.
+// ⭐ Los dos eventos de los menús (superior y lateral) hacen lo mismo: ¿puedes unirlos en una sola función?

@@ -1,65 +1,125 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Peliteca: explora, busca y guarda tus películas favoritas usando la API de TMDB." />
-  <title>Peliteca · Explora películas</title>
-  <link rel="stylesheet" href="css/styles.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peliteca</title>
+    <link rel="stylesheet" href="vendor/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
-  <header class="cabecera">
-    <a class="logo" href="#" aria-label="Peliteca, inicio">🎬 Peli<span>teca</span></a>
+    <!-- ===================== MENÚ SUPERIOR ===================== -->
+    <header>
+        <nav class="navbar navbar-expand-lg" style="background-color: #2980b9;" data-bs-theme="dark">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#"><img src="img/logo.svg" alt="Peliteca" width="250"></a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Mostrar menú">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link active" aria-current="page" href="#">Inicio</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">Nosotros</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Cine
+                            </a>
+                            <!-- JS: aquí cargarás un <li> por cada género (id="menuSup") -->
+                            <ul class="dropdown-menu" id="menuSup">
+                                <li><a class="dropdown-item" href="#">Ejemplo de género</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                    <form class="d-flex" role="search">
+                        <!-- JS: escucharás lo que se escribe aquí (id="textBuscar") -->
+                        <input class="form-control me-2" type="search" placeholder="Buscar película" aria-label="Buscar" id="textBuscar">
+                        <button class="btn btn-info" type="submit">Buscar</button>
+                    </form>
+                </div>
+            </div>
+        </nav>
+    </header>
 
-    <form class="buscador" id="buscador" role="search">
-      <label class="sr-only" for="input-busqueda">Buscar películas</label>
-      <input id="input-busqueda" type="search" placeholder="Buscar películas…  (presiona / )" autocomplete="off" />
-    </form>
+    <main class="container-fluid">
 
-    <nav class="acciones">
-      <button type="button" id="btn-explorar" class="tab activo">Explorar</button>
-      <button type="button" id="btn-favoritos" class="tab">❤ Favoritas <span id="contador-fav" class="contador">0</span></button>
-      <button type="button" id="btn-tema" class="icono" aria-label="Cambiar tema">🌓</button>
-    </nav>
-  </header>
+        <!-- ===================== TENDENCIAS ===================== -->
+        <h4 class="text-center text-white my-4">Tendencias</h4>
+        <!-- JS: aquí cargarás un <img> por cada película en tendencia (id="tendencias") -->
+        <section class="container" id="tendencias">
+            <img src="data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22300%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23566%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22white%22 font-size=%2236%22 text-anchor=%22middle%22>🎬</text></svg>" alt="Ejemplo" class="img-fluid">
+        </section>
 
-  <main class="principal">
-    <section class="filtros" id="filtros" aria-label="Filtros">
-      <label>Género
-        <select id="select-genero"><option value="">Todos</option></select>
-      </label>
-      <label>Ordenar por
-        <select id="select-orden">
-          <option value="popularity.desc">Más populares</option>
-          <option value="vote_average.desc">Mejor valoradas</option>
-          <option value="primary_release_date.desc">Más recientes</option>
-          <option value="revenue.desc">Mayor recaudación</option>
-        </select>
-      </label>
-      <p class="nota-filtros" id="nota-filtros" hidden>Los filtros se aplican al explorar, no al buscar por nombre.</p>
-    </section>
+        <section class="row my-4">
 
-    <h1 class="titulo-seccion" id="titulo-seccion">Películas populares</h1>
+            <!-- ===================== MENÚ LATERAL DE GÉNEROS ===================== -->
+            <div class="col-md-3 col-lg-2">
+                <h5 class="text-center text-white titulo">Menú Géneros</h5>
+                <!-- JS: aquí cargarás un botón por cada género (id="menuLat") -->
+                <div id="menuLat">
+                    <a href="#" class="btn btn-primary d-grid">Ejemplo de género</a>
+                </div>
+            </div>
 
-    <div id="estado" class="estado" aria-live="polite"></div>
-    <section id="grilla" class="grilla" aria-label="Resultados"></section>
-    <nav id="paginacion" class="paginacion" aria-label="Paginación"></nav>
-  </main>
+            <!-- ===================== PELÍCULAS ===================== -->
+            <div class="col-md-9 col-lg-10">
+                <!-- JS: aquí cambiarás el texto según el género o la búsqueda (id="titulo") -->
+                <h5 class="text-center text-white titulo" id="titulo">Películas</h5>
+                <!-- JS: aquí cargarás una tarjeta por cada película (id="muestraPeliculas") -->
+                <div class="row" id="muestraPeliculas">
+                    <!-- ESTA TARJETA ES TU MOLDE: tus tarjetas deben tener esta misma estructura -->
+                    <div class="col-md-4 col-lg-3 col-xl-2 mb-2">
+                        <div class="card h-100">
+                            <img src="data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22300%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23566%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22white%22 font-size=%2236%22 text-anchor=%22middle%22>🎬</text></svg>" class="card-img-top" alt="Ejemplo">
+                            <div class="card-body text-center">
+                                <p class="card-title">Título de ejemplo</p>
+                            </div>
+                            <div class="card-footer text-center">
+                                <a href="#" class="btn btn-success btn-sm d-grid" data-bs-toggle="modal" data-bs-target="#detalle" id="1">Detalle</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
 
-  <dialog id="detalle" class="detalle" aria-label="Detalle de la película"></dialog>
+    <footer>
+        <p>Datos e imágenes: TMDB. Este producto utiliza la API de TMDB pero no está avalado ni certificado por TMDB.</p>
+    </footer>
 
-  <footer class="pie">
-    <p>Este producto utiliza la API de TMDB pero no está avalado ni certificado por TMDB.</p>
-    <p>Proyecto de portafolio · HTML, CSS y JavaScript puro</p>
-  </footer>
+    <!-- ===================== VENTANA DE DETALLE (modal de Bootstrap) ===================== -->
+    <div class="modal fade" id="detalle" tabindex="-1" aria-labelledby="tituloDetalle" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="tituloDetalle">Detalle de la película</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- JS: aquí cargarás la foto y los datos de la película (id="detalleModal") -->
+                    <div class="row" id="detalleModal">
+                        <div class="col-6">
+                            <img src="data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22300%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23566%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22white%22 font-size=%2236%22 text-anchor=%22middle%22>🎬</text></svg>" alt="Ejemplo" class="img-fluid img-thumbnail">
+                        </div>
+                        <div class="col-6">
+                            <h4><b>Título:</b> Ejemplo</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-  <!-- Orden importante: cada archivo usa lo que definen los anteriores -->
-  <script src="js/config.js"></script>
-  <script src="js/utils.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/favoritos.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/main.js"></script>
+    <!-- Primero Bootstrap y al final TU código -->
+    <script src="vendor/bootstrap/js/bootstrap.bundle.js"></script>
+    <script src="js/main.js"></script>
 </body>
 </html>
