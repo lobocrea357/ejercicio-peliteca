@@ -1,8 +1,8 @@
 # 🎬 Ejercicio Práctico: Peliteca (conectando una página con una API)
 
-En este ejercicio vas a darle vida a una página de películas: **conectarla con internet (la API de TMDB)** para mostrar géneros, tendencias, películas por género, un buscador y la ventana de detalle.
+En este ejercicio vas a darle vida a una página de películas: **conectarla con internet (la API de TMDB)** para mostrar películas, filtrarlas por género, buscarlas, paginarlas, guardar favoritas y ver el detalle de cada una.
 
-El **HTML y el CSS ya están completos** (con Bootstrap). Todo tu trabajo está en **un solo archivo: `js/main.js`**, que trae las instrucciones paso a paso, con la sintaxis explicada y una prueba al final de cada paso.
+El **HTML y el CSS ya están completos**. Todo tu trabajo está en **un solo archivo: `js/main.js`**, que trae las instrucciones paso a paso, con la sintaxis explicada y una prueba al final de cada paso.
 
 ---
 
@@ -39,10 +39,9 @@ Abre `index.html` con **doble clic**. No necesitas instalar nada, pero **sí nec
 
 | Archivo | Estado | ¿Qué debes hacer aquí? |
 | :--- | :--- | :--- |
-| `index.html` | ✅ Completo | No lo modifiques. Léelo: tiene los `id` y comentarios `JS:` que indican qué zona llenas tú. Incluye tarjetas de ejemplo que son tu **molde**. |
-| `css/styles.css` | ✅ Completo | No lo modifiques. |
-| `vendor/bootstrap/` | ✅ Completo | Librería de diseño (botones, tarjetas, menú, ventana modal). |
-| `js/main.js` | 🔴 Por hacer | **Todo tu trabajo está aquí.** Sigue los pasos 1 al 8. |
+| `index.html` | ✅ Completo | No lo modifiques. Léelo para conocer los `id` de cada zona de la página. |
+| `css/styles.css` | ✅ Completo | No lo modifiques. Revisa qué clases existen: las usarás en tus plantillas. |
+| `js/main.js` | 🔴 Por hacer | **Todo tu trabajo está aquí.** Sigue los pasos 1 al 10. |
 
 ## 📏 Reglas
 
@@ -57,17 +56,19 @@ Abre `index.html` con **doble clic**. No necesitas instalar nada, pero **sí nec
 
 Cada paso tiene su explicación en el archivo. Esto es solo el resumen:
 
-- [ ] **Paso 1 — Agarrar los elementos de la página** con `document.querySelector` y crear las listas donde guardarás las películas.
-- [ ] **Paso 2 — `pedirDatos(url)`:** la función "mensajero" que se conecta a internet con `fetch`, `async/await`, `try/catch` y revisa `resp.status === 200`.
-- [ ] **Paso 3 — Géneros:** `cargarGeneros()`, `renderMenuSup()`, `renderMenuLat()` y el clic en los menús.
-- [ ] **Paso 4 — Películas de un género:** `cargarPeliculasPorGenero()`, `mostrarPeliculas()` (tarjetas) y el clic en "Detalle".
-- [ ] **Paso 5 — Tendencias:** `cargarTendencias()` y el clic en cada imagen.
-- [ ] **Paso 6 — Detalle:** `verDetalle(id)` con `find`, y llenar la ventana.
-- [ ] **Paso 7 — Buscador:** evento `keyup` que pide las películas que coinciden.
-- [ ] **Paso 8 — Arranque:** `DOMContentLoaded` para cargar todo al abrir la página.
+- [ ] **Paso 1 — Agarrar los elementos de la página** con `document.querySelector`.
+- [ ] **Paso 2 — Variables globales:** la "memoria" de la página (página actual, género, búsqueda, favoritas...).
+- [ ] **Paso 3 — `pedirDatos(url)`:** la función "mensajero" que se conecta a internet con `fetch`, `async/await`, `try/catch` y revisa `resp.status === 200`.
+- [ ] **Paso 4 — Géneros:** `cargarGeneros()` llena el selector.
+- [ ] **Paso 5 — Películas:** `cargarPeliculas()`, `mostrarPeliculas()` (tarjetas), `mostrarPaginacion()` y el clic en los botones de página.
+- [ ] **Paso 6 — Filtros y buscador:** eventos `change`, `submit` y `keyup`.
+- [ ] **Paso 7 — Favoritas:** `localStorage`, `alternarFavorita()`, el contador y la vista "Favoritas".
+- [ ] **Paso 8 — Detalle:** `verDetalle(id)` abre la ventana (`<dialog>`) con toda la información.
+- [ ] **Paso 9 — Tema claro/oscuro.**
+- [ ] **Paso 10 — Arranque:** `DOMContentLoaded` para cargar todo al abrir la página.
 
 ### ⭐ Retos extra
-Imagen de reemplazo si no hay póster, mensaje "sin resultados", esperar a que termine de escribir (*debounce*), año en la tarjeta, botón "Cargar más", favoritos con `localStorage`, detalle con más datos pidiendo otra vez a la API y unir código repetido en una sola función.
+Esperar a que termine de escribir en el buscador (*debounce*), números de página, atajo de teclado `/`, ordenar favoritas, mostrar el tráiler y reducir código repetido.
 
 ---
 
@@ -76,22 +77,23 @@ Imagen de reemplazo si no hay póster, mensaje "sin resultados", esperar a que t
 | Palabra | En español sencillo |
 | :--- | :--- |
 | **API** | Un servicio en internet al que le haces preguntas y te responde con datos (aquí, TMDB con las películas). |
-| **URL / endpoint** | La dirección a la que haces cada pregunta, por ejemplo la de "géneros" o la de "tendencias". |
+| **URL** | La dirección a la que haces cada pregunta, por ejemplo la de "géneros" o la de "películas populares". |
 | **fetch** | La orden de JavaScript para "hacer el pedido" a una API. |
 | **async / await** | `async` marca una función que tiene que esperar cosas; `await` significa "espera aquí hasta que llegue la respuesta". |
 | **try / catch** | "Intenta esto; si falla, haz esto otro" (para que la página no se rompa, por ejemplo sin internet). |
 | **status 200** | El código con el que un servidor dice "todo salió bien". |
 | **JSON** | El formato en que llegan los datos; `resp.json()` lo convierte en listas y objetos de JavaScript. |
-| **Evento** | Algo que hace el usuario (clic, escribir una tecla) y que tu código puede escuchar con `addEventListener`. |
+| **Evento** | Algo que hace el usuario (clic, escribir una tecla) y que tu código escucha con `addEventListener`. |
 | **innerHTML** | Poner HTML dentro de un elemento de la página desde JavaScript. |
 | **Template string** | Un texto con comillas invertidas ` ` donde puedes meter variables con `${...}`. |
+| **localStorage** | Una libretita del navegador donde se guardan textos aunque cierres la página. |
 
 ## 💡 Consejos si te trabas
 
 1. **Consola (`F12`)**: los errores salen en rojo y te dicen en qué línea fallaron.
 2. **Pestaña Network (`F12`)**: mira qué dirección se está pidiendo y qué responde TMDB.
 3. Usa `console.log(datos)` para ver cómo llegan los datos antes de dibujarlos.
-4. Ve paso a paso: primero que `pedirDatos` imprima algo en consola; después los menús; al final el buscador.
+4. Ve paso a paso: primero que `pedirDatos` imprima algo en consola; después los géneros; luego las tarjetas.
 5. Si una función "no está definida", revisa que esté escrita con el mismo nombre en todos los lugares donde se llama.
 
 ---
